@@ -1,0 +1,66 @@
+### ==========================================
+### 🧪 API TESTING FILE
+### ==========================================
+### Use REST Client extension in VS Code to run these tests
+### Or copy these into Postman/Thunder Client
+
+### 1. Health Check - Test if server is running
+GET http://localhost:3000/
+
+###
+
+### 2. Register a new user
+POST http://localhost:3000/api/users/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+###
+
+### 3. Login with correct credentials
+POST http://localhost:3000/api/users/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "password123"
+}
+
+###
+
+### 4. Login with wrong password (should fail)
+POST http://localhost:3000/api/users/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "wrongpassword"
+}
+
+###
+
+### 5. Login with non-existent username (should fail)
+POST http://localhost:3000/api/users/login
+Content-Type: application/json
+
+{
+  "username": "nonexistentuser",
+  "password": "password123"
+}
+
+###
+
+### 6. Get user profile (Protected route - needs token)
+### IMPORTANT: Replace YOUR_TOKEN_HERE with the token from login response
+GET http://localhost:3000/api/users/profile
+Authorization: Bearer YOUR_TOKEN_HERE
+
+###
+
+### 7. Try to access profile without token (should fail)
+GET http://localhost:3000/api/users/profile
+
+###
