@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import User from '../models/users.js';
 import auth from '../middleware/auth.js';
+import sendEmail from " ../config/amazon-ses";
 
 const router = express.Router();
 
@@ -148,6 +149,56 @@ router.post('/login', async (req, res) => {
     });
   }
 });
+
+
+router.post('/request-password-reset', async(req, res)=>{
+
+  const {email}= req.body
+  let user= await User.findOne({email:email})
+
+  if(!user)
+    return res.status(404).json({success:false, message:"This email is not registred!"});
+
+  const resetToken= jwt.sign({_id:user._id},process.env.JWT_KEY, {expiresIn:"1h"})
+
+
+  user.resetToken= resetToken
+  user.resetTokenExpires= Date.now()+60+60+100
+  await user.save()
+  //send email with this token
+
+
+  const subject="Password Reset Request for your linkdfy account";
+  const text =`Click this link to teser your password${resetToken}`
+
+  sendEmail(user.email, subject, text);
+
+  
+
+
+  res.json({message:"Password reset link send to email "}, resetToken:resetToken)
+
+})
+
+router.post("/reset-password", async(req, res)=>{
+  const {resetToken, newPassword}= req.body
+
+    //step 1- verify the token
+   const decodedUser= jwt.verify(resetToken, process.env.JWT_KEY)
+    let user= await User.findById(decodedUser._id)
+    if(!user){
+      return res.status(400).json({success:false, message:"Invalid or expired token!})
+    
+      }
+
+    // Step 2-If toke is verified then update the password
+
+   user.password= await bcrypt.hash(newPassword, 10)
+   await user.save()
+
+   res.json({message:"Password changed successfully "})
+
+})
 
 // ==========================================
 // 👤 GET PROFILE - Protected route example
