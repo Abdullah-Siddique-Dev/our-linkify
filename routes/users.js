@@ -229,5 +229,51 @@ router.get('/profile', auth, async (req, res) => {
     });
   }
 });
+router.post("/:userId/follow", auth, async(req, res)=>{
+  const userId=req.params.userId
+  const currentUserId=req.user._id
+
+  if(userId===currentUserId)
+    return res.status(400).json({message:"You can't follow yourself"});
+
+  const userToFollow=await User.findById(userId)
+  if(!userToFollow)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(userToFollow.isPrivate){
+
+    if(userToFollow.followRequests.includes(currentUserId)){
+      return res.status(400).json({message:"Follow request alread sent!"})
+    }
+    else{
+      // Logic for Private Account
+    user.ToFollow.followRequests.push(currentUserId)
+    await userToFollow.save()
+    return res.json({message:"Follwo request send"})
+
+    }
+    
+
+   }
+   else{
+    if(userToFollow.followers.includes(currentUserId)){
+      return res.status(400).json({message:"Already regiestered"})
+       //login for public account
+      userToFollow.followerRequests.push(currentUserId)
+      currentUser.following.push(userId)
+      await userToFollow.save()
+      await currentUser.save()
+      return res.json({message:"User followed successfully."})
+    }
+  
+   }
+
+})
+
 
 export default router;

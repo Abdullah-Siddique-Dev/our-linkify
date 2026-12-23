@@ -30,3 +30,4 @@ const sendSMTPEmail=async(to, subject, text)=>{
 }
 
 export default sendSMTPEmail;
+

@@ -19,7 +19,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
     minlength: 6            // Minimum 6 characters for security
-  }
+  },
+  follower:[{type:mongoose.Schema.Types.ObjectId,
+    ref:"User"
+  },],
+   following:[{type:mongoose.Schema.Types.ObjectId,
+    ref:"User"
+  },],
+   followerRequests:[{type:mongoose.Schema.Types.ObjectId,
+    ref:"User"
+  },]
 }, {
   timestamps: true          // Automatically adds createdAt and updatedAt fields
 });
