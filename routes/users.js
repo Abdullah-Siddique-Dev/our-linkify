@@ -254,7 +254,7 @@ router.post("/:userId/follow", auth, async(req, res)=>{
       // Logic for Private Account
     user.ToFollow.followRequests.push(currentUserId)
     await userToFollow.save()
-    return res.json({message:"Follwo request send"})
+    return res.json({message:"Follow request send"})
 
     }
     
@@ -274,6 +274,146 @@ router.post("/:userId/follow", auth, async(req, res)=>{
    }
 
 })
+
+router.post("/reject-request/:requesterId", auth, async(req, res)=>{
+  const requesterId=req.params.requesterId
+  const currentUserId=req.user._id
+
+   if(requesterId===currentUserId)
+    return res.status(400).json({message:"You can't follow yourself"});
+
+  const RequesterUser=await User.findById(requesterId)
+  if(!RequesterUser)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(currentUser.followRequests.includes(requesterId)){
+    return res.status(400).json({message:"No follow request found"})
+   }
+
+   const updatedRequests=currentUser.followRequests.filter((id)=>id.toString()!==requesterId);
+   currentUser.followRequests=updatedRequests
+    await currentUser.save()
+
+    res.json({message:"Follow request rejected"})
+
+})
+
+
+
+router.post("/accept-request/:requesterId", auth, async(req, res)=>{
+  const requesterId=req.params.requesterId
+  const currentUserId=req.user._id
+
+   if(requesterId===currentUserId)
+    return res.status(400).json({message:"You can't follow yourself"});
+
+  const RequesterUser=await User.findById(requesterId)
+  if(!RequesterUser)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(currentUser.followRequests.includes(requesterId)){
+    return res.status(400).json({message:"No follow request found"})
+   }
+
+   const updatedRequests=currentUser.followRequests.filter((id)=>id.toString()!==requesterId);
+   currentUser.followRequests=updatedRequests
+   currentUser.followres.push(requesterId)
+   RequesterUser.following.push(currentUserId)
+    await currentUser.save();
+
+    await RequesterUser.save();
+    res.json({message:"Follow request accepted"})
+
+});
+
+router.get("/:userId/followers", auth, async(req, res)=>{
+  const userId=req.params.userId
+  const currentUserId=req.params.userId
+
+  const user=await User.findById(userId.populate("followers", "_id username"));
+  if(!RequesterUser)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(currentUser.following.includes(userId) || !user.isPrivate){
+    return res.json(user.followers)
+   }
+   else{
+    return res.status(400).json({
+      message:"Can't get follwers list - account is private"
+    })
+   }
+
+} )
+
+
+
+router.get("/:userId/following", auth, async(req, res)=>{
+  const userId=req.params.userId
+  const currentUserId=req.params.userId
+
+  const user=await User.findById(userId.populate("following", "_id username"));
+  if(!RequesterUser)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(currentUser.following.includes(userId) || !user.isPrivate){
+    return res.json(user.followers)
+   }
+   else{
+    return res.status(400).json({
+      message:"Can't get follwing list - account is private"
+    })
+   }
+
+} )
+
+
+
+router.get("/:userId/unfollow", auth, async(req, res)=>{
+  const userId=req.params.userId
+  const currentUserId=req.params.userId
+
+  const userToUnfollow=await User.findById(userId.populate(userId));
+  if(!userToUnfollow)
+    return res.status(404).json({message:"User not found!"});
+     
+
+  const currentUser=await User.findById(currentUserId)
+   if(!currentUser) return res.status(404).json({message:"User not found!"});
+
+
+   if(!userToUnfollow.followers.includes(currentUserId)){
+    return res.json(400).json({message:"User is not available in the followers"})
+   }
+   userToUnfollow.followers=userToUnfollow.followers.filter((id)=>id.toString()!==currentUserId)
+   currentUser.following=currentUser.following.filter((id)=> id.toString()!==userId)
+
+   await userToUnfollow.save()
+   await currentUser.save()
+
+   res.json({message:"User unfollowed successfully!"})
+
+} )
+
 
 
 export default router;

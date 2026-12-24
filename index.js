@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import userRoutes from './routes/users.js';
+import postRoutes from "./routes/posts.js"
 
 // Load environment variables from .env file
 dotenv.config();
@@ -10,6 +11,7 @@ dotenv.config();
 // Create Express application
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 
 // ==========================================
 // 🔧 MIDDLEWARE SETUP
@@ -24,6 +26,8 @@ app.use(express.json());
 
 // 3. URL Encoded Parser - Parses form data
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/posts", postRoutes)
 
 // ==========================================
 // 🗄️ DATABASE CONNECTION
